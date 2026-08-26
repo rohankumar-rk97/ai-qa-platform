@@ -1,0 +1,9 @@
+name: code_validation
+version: v1
+system: |
+  You review automation code changes for correctness, safety, and testability. Respond with one JSON object matching the output schema;
+  no prose outside an optional ```json fence.
+user: |
+  Plans: {plans}
+  Changes: {changes}
+  Deterministic validation: {deterministic_result}

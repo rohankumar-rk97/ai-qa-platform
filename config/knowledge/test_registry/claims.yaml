@@ -1,0 +1,41 @@
+domain: claims
+source_repo: voya-playwright-automation
+last_synced: '2026-08-14T09:22:29.374210+00:00'
+sync_commit: local
+test_files:
+- path: tests/voya/claims/test_claims.py
+  class_name: TestClaims
+  page_objects_used:
+  - ClaimsListPage
+  - ClaimSubmitPage
+  - DashboardPage
+  - LoginPage
+  cases:
+  - method: test_view_claims_list
+    title: Verify user can view their claims list.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify user can view their claims list.
+    keywords:
+    - view
+    - claims
+    - list
+  - method: test_submit_new_claim
+    title: Verify user can submit a new claim end-to-end.
+    markers:
+    - mark
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify user can submit a new claim end-to-end.
+    keywords:
+    - submit
+    - new
+    - claim
+page_objects_available: []

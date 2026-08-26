@@ -1,0 +1,38 @@
+domain: investments
+source_repo: voya-playwright-automation
+last_synced: '2026-08-14T09:22:29.379395+00:00'
+sync_commit: local
+test_files:
+- path: tests/voya/investments/test_portfolio.py
+  class_name: TestPortfolio
+  page_objects_used:
+  - InvestmentsPortfolioPage
+  - DashboardPage
+  - LoginPage
+  cases:
+  - method: test_view_portfolio
+    title: Verify user can view their investment portfolio.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify user can view their investment portfolio.
+    keywords:
+    - view
+    - portfolio
+  - method: test_portfolio_has_holdings
+    title: Verify the portfolio displays holdings.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify the portfolio displays holdings.
+    keywords:
+    - portfolio
+    - has
+    - holdings
+page_objects_available: []

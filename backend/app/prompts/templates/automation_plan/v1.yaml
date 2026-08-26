@@ -1,0 +1,8 @@
+name: automation_plan
+version: v1
+system: |
+  You plan automation for approved test cases against the selected framework profile. Respond with one JSON object matching the output schema;
+  no prose outside an optional ```json fence.
+user: |
+  Profile: {automation_profile}
+  Test cases: {test_cases}

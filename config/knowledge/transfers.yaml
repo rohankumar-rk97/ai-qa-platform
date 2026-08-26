@@ -1,0 +1,83 @@
+# Product knowledge pack: TRANSFERS
+#
+# Curated, product-OWNED truth for the Transfers product (TTL-TBOH/Transfers).
+# Loaded when a transfers-native work item is the primary story.
+#
+# Transfer lifecycle (no amendment stage — amendment is flight/hotel only):
+# Search -> Prebook -> Pax entry -> Booking creation -> Accounting -> Cancellation.
+#
+# Cross-product links (depth-1, scoped):
+#   - participates_in trips      : a transfer is a line item inside a Trip.
+#   - participates_in accounting : a transfer is invoiced via the ANCILLARY API.
+
+product: transfers
+version: v1
+
+travel_products: []
+booking_add_ons: []
+schema_only_line_items: []
+candidates: []
+
+open_ended_label: "Other / unspecified transfer components"
+
+standing_coverage:
+  - id: TRANSFERS-SEARCH
+    text: Transfer search/results return correct availability, vehicle options, and pricing for the route.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches transfer search, results, availability, routing, or pricing.
+  - id: TRANSFERS-PREBOOK
+    text: Prebook re-validates availability and price before booking; changes surfaced to the user.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches transfer prebook or price/availability re-validation.
+  - id: TRANSFERS-PAX
+    text: Pax/passenger and pickup-drop details are captured and validated for the transfer booking.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches transfer pax entry, pickup/drop, or validation.
+  - id: TRANSFERS-BOOKING
+    text: Booking creation persists the transfer booking with correct status, confirmation, and references.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches transfer booking creation, status, or confirmation.
+  - id: TRANSFERS-ACCOUNTING
+    text: Invoice is generated via the ANCILLARY invoicing API; totals match the booking.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches transfer invoicing, totals, or the booking->accounting handoff.
+  # NOTE: Amendment is NOT supported for transfers (only flight + hotel).
+  - id: TRANSFERS-CANCEL
+    text: Cancelling a transfer booking reverses booking and accounting (refund/credit note) per policy.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches transfer cancellation or refundability.
+
+participates_in:
+  - product: trips
+    relationship: line_item
+    touchpoints:
+      - trip cart
+      - passenger / pax page
+      - trip price breakdown
+      - trip payment
+      - trip confirmation
+    inherit_invariants:
+      - TRIPS-INV-1
+    coverage: >-
+      A transfer is sold as a line item within a multi-product Trip. When
+      transfer pricing / availability / routing change, verify the transfer leg
+      still renders, prices, and settles correctly within the Trip booking
+      journey (cart -> pax -> payment -> confirmation), alongside other line items.
+  - product: accounting
+    relationship: invoiced_by
+    touchpoints:
+      - invoice generation
+      - cancellation refund / credit note
+    inherit_invariants:
+      - ACC-INV-1
+      - ACC-INV-2
+    coverage: >-
+      Transfer bookings are invoiced through the ANCILLARY invoicing API. When
+      booking/amendment/cancellation behavior changes, verify the correct
+      invoicing API version is used and accounting reconciles with the booking.

@@ -1,0 +1,126 @@
+domain: retirement
+source_repo: voya-playwright-automation
+last_synced: '2026-08-14T09:22:29.349614+00:00'
+sync_commit: local
+test_files:
+- path: tests/voya/retirement/test_retirement_plan.py
+  class_name: TestRetirementPlan
+  page_objects_used:
+  - RetirementPlanPage
+  - DashboardPage
+  - LoginPage
+  cases:
+  - method: test_view_retirement_plan
+    title: Verify user can view their retirement plan details.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify user can view their retirement plan details.
+    keywords:
+    - view
+    - retirement
+    - plan
+  - method: test_view_contribution_rate
+    title: Verify user can view their current contribution rate.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify user can view their current contribution rate.
+    keywords:
+    - view
+    - contribution
+    - rate
+page_objects_available:
+- class_name: InvestmentsPortfolioPage
+  module: apps/investments/pages/investments_page.py
+  elements_module: apps/investments/pages/investments_elements.py
+  actions:
+  - verify_portfolio_loaded
+  - get_portfolio_value
+  - get_gain_loss
+  - get_holdings_count
+  - initiate_trade
+  selectors_count: 15
+- class_name: ClaimsListPage
+  module: apps/claims/pages/claims_page.py
+  elements_module: apps/claims/pages/claims_elements.py
+  actions:
+  - verify_claims_loaded
+  - get_claims_count
+  - file_new_claim
+  selectors_count: 14
+- class_name: ClaimSubmitPage
+  module: apps/claims/pages/claims_page.py
+  elements_module: apps/claims/pages/claims_elements.py
+  actions:
+  - submit_claim
+  - verify_claim_confirmed
+  selectors_count: 14
+- class_name: LoginPage
+  module: apps/login/pages/login_page.py
+  elements_module: apps/login/pages/login_elements.py
+  actions:
+  - login
+  - verify_login_error
+  - verify_login_page_loaded
+  selectors_count: 6
+- class_name: BenefitsEnrollmentPage
+  module: apps/benefits/pages/benefits_page.py
+  elements_module: apps/benefits/pages/benefits_elements.py
+  actions:
+  - verify_enrollment_loaded
+  - get_plan_count
+  - select_plan
+  - submit_enrollment
+  - verify_enrollment_confirmed
+  selectors_count: 10
+- class_name: BenefitsSummaryPage
+  module: apps/benefits/pages/benefits_page.py
+  elements_module: apps/benefits/pages/benefits_elements.py
+  actions:
+  - verify_summary_loaded
+  - get_current_plan
+  selectors_count: 10
+- class_name: AccountsOverviewPage
+  module: apps/accounts/pages/accounts_page.py
+  elements_module: apps/accounts/pages/accounts_elements.py
+  actions:
+  - verify_accounts_loaded
+  - get_account_count
+  - select_account
+  selectors_count: 11
+- class_name: AccountDetailPage
+  module: apps/accounts/pages/accounts_page.py
+  elements_module: apps/accounts/pages/accounts_elements.py
+  actions:
+  - verify_detail_loaded
+  - get_account_number
+  - download_statement
+  selectors_count: 11
+- class_name: DashboardPage
+  module: apps/dashboard/pages/dashboard_page.py
+  elements_module: apps/dashboard/pages/dashboard_elements.py
+  actions:
+  - verify_dashboard_loaded
+  - get_total_balance
+  - navigate_to_accounts
+  - navigate_to_retirement
+  - navigate_to_investments
+  - navigate_to_claims
+  - navigate_to_benefits
+  selectors_count: 11
+- class_name: RetirementPlanPage
+  module: apps/retirement/pages/retirement_page.py
+  elements_module: apps/retirement/pages/retirement_elements.py
+  actions:
+  - verify_plan_loaded
+  - get_plan_balance
+  - get_contribution_rate
+  - navigate_to_change_contribution
+  selectors_count: 12

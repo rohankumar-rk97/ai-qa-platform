@@ -1,0 +1,100 @@
+# Product knowledge pack: HOTELS
+#
+# Curated, product-OWNED truth for the Hotels product (HotelsNext / HotelsNextAPI).
+# Loaded when a hotel-native work item is the primary story — carries HOTEL
+# coverage axes, NOT the Trips travel-product matrix.
+#
+# Coverage is organized around the COMMON travel-product lifecycle (duplicated
+# per product by design): Search -> Prebook -> Pax entry -> Booking creation ->
+# Accounting -> Amendment -> Cancellation.
+#
+# Cross-product links (depth-1, scoped):
+#   - participates_in trips      : hotel is a line item inside a multi-product Trip.
+#   - participates_in accounting : hotel is invoiced via the HOTEL-specific API.
+
+product: hotels
+version: v1
+
+travel_products: []
+booking_add_ons: []
+schema_only_line_items: []
+candidates: []
+
+open_ended_label: "Other / unspecified hotel components"
+
+standing_coverage:
+  - id: HOTELS-SEARCH
+    text: >-
+      Hotel search/results return correct availability and room options with
+      accurate pricing, including taxes and mandatory fees payable at property.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches hotel search, results, rooms, availability, or pricing.
+  - id: HOTELS-PREBOOK
+    text: >-
+      Prebook re-validates room availability and price before booking; any
+      price/availability change is surfaced to the user before commitment.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches hotel prebook, price/availability re-validation, or quoting.
+  - id: HOTELS-PAX
+    text: Guest details are captured and validated for the hotel booking (lead and all pax as required.)
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches hotel pax/guest entry or validation.
+  - id: HOTELS-BOOKING
+    text: >-
+      Booking creation persists the hotel booking with correct status,
+      confirmation, and supplier references.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches hotel booking creation, status, or confirmation.
+  - id: HOTELS-ACCOUNTING
+    text: >-
+      Invoice is generated via the HOTEL-specific invoicing API; totals match the
+      booking including taxes and mandatory fees.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches hotel invoicing, totals/taxes, or the booking->accounting handoff.
+  - id: HOTELS-AMEND
+    text: Amending a hotel booking updates the booking and re-invoices/adjusts accounting correctly.
+    severity: consider
+    action_owner: qa
+    applies_when: change touches hotel amendment.
+  - id: HOTELS-CANCEL
+    text: >-
+      Cancelling a hotel booking reverses the booking and accounting (refund or
+      credit note) per the selected rate plan's cancellation policy.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches hotel cancellation, refundability, or rate-plan policy.
+
+participates_in:
+  - product: trips
+    relationship: line_item
+    touchpoints:
+      - trip cart
+      - passenger / pax page
+      - trip price breakdown
+      - trip payment
+      - trip confirmation
+    inherit_invariants:
+      - TRIPS-INV-1
+    coverage: >-
+      Hotel is sold as a line item within a multi-product Trip. When hotel
+      pricing / availability / fees change, verify the hotel leg still renders,
+      prices, and settles correctly within the Trip booking journey
+      (cart -> pax -> payment -> confirmation), alongside other trip line items.
+  - product: accounting
+    relationship: invoiced_by
+    touchpoints:
+      - invoice generation
+      - amendment re-invoicing
+      - cancellation refund / credit note
+    inherit_invariants:
+      - ACC-INV-1
+      - ACC-INV-2
+    coverage: >-
+      Hotel bookings are invoiced through the HOTEL-specific invoicing API. When
+      hotel booking/amendment/cancellation behavior changes, verify the correct
+      invoicing API version is used and accounting reconciles with the booking.

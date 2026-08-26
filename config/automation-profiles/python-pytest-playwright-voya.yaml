@@ -1,0 +1,37 @@
+name: python-pytest-playwright-voya
+version: "1.0.0"
+automation:
+  language: python
+  framework: pytest
+  ui_framework: playwright
+  api_framework: null
+  architecture: page-object
+  reporting: allure
+  parallel: pytest-xdist
+  test_repo: voya-playwright-automation
+  structure:
+    apps_dir: apps
+    tests_dir: tests
+    core_dir: core
+    config_dir: config
+    data_dir: data
+    pages_suffix: pages
+    elements_suffix: pages
+setup:
+  commands:
+    - "python -m playwright install chromium"
+validation:
+  compile_command: "python -m compileall {target}"
+  lint_command: "ruff check {target}"
+  unit_test_command: "pytest -q --dist loadgroup --browser-name chromium"
+  targeted_test_command: "pytest -q {target} --dist loadgroup --browser-name chromium"
+execution:
+  result_format: allure-results
+  working_directory: "."
+  cli_options:
+    - "--browser-name chromium"
+    - "--env {env}"
+    - "--viewport desktop_screen"
+safety:
+  allowed_command_types: [compile, lint, unit_test, targeted_test]
+  protected_paths: [".git", "pyproject.toml", "requirements.txt", "conftest.py"]

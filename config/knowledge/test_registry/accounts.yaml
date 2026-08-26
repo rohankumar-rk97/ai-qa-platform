@@ -1,0 +1,41 @@
+domain: accounts
+source_repo: voya-playwright-automation
+last_synced: '2026-08-14T09:22:29.360889+00:00'
+sync_commit: local
+test_files:
+- path: tests/voya/accounts/test_account_login.py
+  class_name: TestAccountLogin
+  page_objects_used:
+  - DashboardPage
+  - LoginPage
+  cases:
+  - method: test_successful_login
+    title: Verify a user can log in with valid credentials.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify a user can log in with valid credentials.
+    - Authentication flow verification
+    keywords:
+    - successful
+    - login
+  - method: test_login_with_invalid_credentials
+    title: Verify appropriate error when invalid credentials are used.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify appropriate error when invalid credentials are used.
+    - Authentication flow verification
+    - Error handling validation
+    keywords:
+    - login
+    - with
+    - invalid
+    - credentials
+page_objects_available: []

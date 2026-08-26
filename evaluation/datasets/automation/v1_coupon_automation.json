@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "id": "auto-coupon-001",
+  "expected": {
+    "framework": "pytest",
+    "reusable_components": [
+      "CheckoutPage",
+      "CouponApi"
+    ],
+    "files_to_create": [
+      "tests/test_coupon.py"
+    ],
+    "files_to_modify": [
+      "pages/checkout_page.py"
+    ]
+  },
+  "predicted": {
+    "framework": "pytest",
+    "compile_passed": true,
+    "tests_passed": true,
+    "reusable_components": [
+      "CheckoutPage",
+      "CouponApi"
+    ],
+    "files_to_create": [
+      "tests/test_coupon.py"
+    ],
+    "files_to_modify": [
+      "pages/checkout_page.py"
+    ]
+  }
+}

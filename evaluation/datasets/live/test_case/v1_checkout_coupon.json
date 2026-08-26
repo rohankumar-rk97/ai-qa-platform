@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "id": "tc-live-001",
+  "description": "Test cases for coupon code checkout scenarios",
+  "tags": ["checkout", "coupon"],
+  "input": {
+    "requirement": {
+      "id": "REQ-001",
+      "ticket_id": "SHOP-1234",
+      "summary": "Apply coupon code at checkout",
+      "description": "Shoppers can apply percentage-based coupon codes at checkout for discounts up to $50.",
+      "acceptance_criteria": [
+        {"id": "ac1", "text": "valid coupon code reduces order total by discount percentage", "source": "ticket"},
+        {"id": "ac2", "text": "expired coupon code displays error message", "source": "ticket"}
+      ],
+      "functional_requirements": ["percentage-based discounts", "maximum discount cap of $50", "case-insensitive codes"],
+      "business_rules": [],
+      "dependencies": [],
+      "affected_components": ["checkout-ui", "coupon-service"],
+      "positive_scenarios": [],
+      "negative_scenarios": [],
+      "boundary_conditions": [],
+      "ambiguities": [],
+      "unknowns": []
+    },
+    "scenarios": [
+      {
+        "id": "SCN-001",
+        "title": "Apply valid percentage coupon reduces order total",
+        "description": "Verify that applying a valid coupon code reduces the order total by the correct percentage",
+        "requirement_ids": ["ac1"],
+        "test_type": "functional",
+        "rationale": "Core happy path"
+      },
+      {
+        "id": "SCN-002",
+        "title": "Expired coupon shows error message",
+        "description": "Verify that applying an expired coupon displays appropriate error",
+        "requirement_ids": ["ac2"],
+        "test_type": "negative",
+        "rationale": "Primary sad path"
+      }
+    ],
+    "feedback": []
+  },
+  "expected": {
+    "test_cases": [
+      {
+        "id": "TC-001",
+        "scenario_id": "SCN-001",
+        "title": "Apply 10% coupon to $100 order reduces total to $90",
+        "requirement_ids": ["ac1"],
+        "priority": "P0",
+        "test_type": "functional",
+        "preconditions": ["User is logged in", "Cart has items totaling $100", "Valid 10% coupon exists"],
+        "test_data": {"coupon_code": "SAVE10", "order_total": 100.00, "discount_pct": 10},
+        "steps": [
+          {"order": 1, "action": "Navigate to checkout page", "expected_result": "Checkout page loads with order summary"},
+          {"order": 2, "action": "Enter coupon code SAVE10", "expected_result": "Coupon field accepts input"},
+          {"order": 3, "action": "Click Apply button", "expected_result": "Discount of $10.00 applied, total shows $90.00"}
+        ],
+        "expected_result": "Order total reduced from $100.00 to $90.00",
+        "automation_candidate": true
+      },
+      {
+        "id": "TC-002",
+        "scenario_id": "SCN-002",
+        "title": "Apply expired coupon displays error message",
+        "requirement_ids": ["ac2"],
+        "priority": "P1",
+        "test_type": "negative",
+        "preconditions": ["User is logged in", "Cart has items", "Coupon EXPIRED20 has past expiry date"],
+        "test_data": {"coupon_code": "EXPIRED20", "expiry_date": "2024-01-01"},
+        "steps": [
+          {"order": 1, "action": "Navigate to checkout page", "expected_result": "Checkout page loads"},
+          {"order": 2, "action": "Enter coupon code EXPIRED20", "expected_result": "Coupon field accepts input"},
+          {"order": 3, "action": "Click Apply button", "expected_result": "Error message displayed: This coupon has expired"}
+        ],
+        "expected_result": "Error message 'This coupon has expired' is displayed, no discount applied",
+        "automation_candidate": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "id": "tc-coupon-001",
+  "expected": {
+    "requirement_ids": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3"
+    ],
+    "priorities": {
+      "TC-1": "P0",
+      "TC-2": "P1",
+      "TC-3": "P1"
+    }
+  },
+  "predicted": {
+    "test_cases": [
+      {
+        "id": "TC-1",
+        "title": "Apply valid coupon",
+        "requirement_ids": [
+          "REQ-1"
+        ],
+        "priority": "P0",
+        "test_type": "functional"
+      },
+      {
+        "id": "TC-2",
+        "title": "Reject expired coupon",
+        "requirement_ids": [
+          "REQ-2"
+        ],
+        "priority": "P1",
+        "test_type": "negative"
+      },
+      {
+        "id": "TC-3",
+        "title": "Boundary blank coupon",
+        "requirement_ids": [
+          "REQ-3"
+        ],
+        "priority": "P1",
+        "test_type": "boundary"
+      }
+    ]
+  }
+}

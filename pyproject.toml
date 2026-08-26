@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-qa-platform"
+version = "0.1.0"
+description = "Production-oriented AI QA engineering platform"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic",
+  "asyncpg",
+  "azure-identity",
+  "cursor-sdk",
+  "fastapi",
+  "greenlet",
+  "httpx",
+  "langchain-openai",
+  "langgraph",
+  "langgraph-checkpoint-postgres",
+  "google-cloud-aiplatform>=1.38.0",
+  "litellm",
+  "pgvector",
+  "psycopg[binary,pool]",
+  "pydantic-settings>=2.3",
+  "pyjwt[crypto]",
+  "pypdf>=4.0.0",
+  "python-docx>=1.1.0",
+  "python-multipart",
+  "openpyxl>=3.1",
+  "pyyaml",
+  "sqlalchemy",
+  "structlog",
+  "uvicorn[standard]",
+]
+
+[project.scripts]
+ai-qa = "backend.app.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "mypy",
+  "pytest",
+  "pytest-asyncio",
+  "pytest-cov",
+  "respx",
+  "ruff",
+  "testcontainers[postgres]",
+  "types-pyyaml",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q --strict-markers"
+markers = [
+  "integration: requires local infrastructure",
+  "live: requires configured Azure resources",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["backend", "tests", "evaluation"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+packages = ["backend.app"]

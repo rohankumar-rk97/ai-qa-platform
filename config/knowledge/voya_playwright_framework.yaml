@@ -1,0 +1,198 @@
+# Framework knowledge pack: voya-playwright-automation
+#
+# Describes the structure, conventions, and patterns of the voya-playwright-automation
+# test framework so AI agents generate code that matches the existing codebase.
+#
+# Loaded when automation_profile is "python-pytest-playwright-voya".
+# Agents MUST follow these conventions when generating test code.
+
+framework: voya-playwright-automation
+profile: python-pytest-playwright-voya
+version: v1
+
+# ── Project Structure ──
+structure:
+  root_conftest: conftest.py
+  apps_dir: apps/
+  tests_dir: tests/
+  core_dir: core/
+  config_dir: config/
+  data_dir: data/
+  reports_dir: reports/
+
+  # App module layout (one directory per product domain):
+  #   apps/{app_name}/
+  #   apps/{app_name}/__init__.py
+  #   apps/{app_name}/pages/
+  #   apps/{app_name}/pages/__init__.py
+  #   apps/{app_name}/pages/{page_name}_elements.py   ← locators (El class)
+  #   apps/{app_name}/pages/{page_name}_page.py       ← page object (extends BasePage)
+  app_module_pattern: "apps/{app_name}/pages/{page_name}_page.py"
+  elements_module_pattern: "apps/{app_name}/pages/{page_name}_elements.py"
+
+  # Test file layout (mirrors apps structure under tests/):
+  #   tests/{brand_or_scope}/{domain}/test_{feature}.py
+  #   data/{env}/{brand_or_scope}/{domain}/test_{feature}.json
+  test_file_pattern: "tests/{scope}/{domain}/test_{feature}.py"
+  data_file_pattern: "data/{env}/{scope}/{domain}/test_{feature}.json"
+
+# ── Page Object Pattern ──
+page_object:
+  base_class: core.base_page.BasePage
+  constructor_signature: "(page, test_context, log)"
+  # Every page object:
+  #   - extends BasePage
+  #   - receives (page, test_context, log) in __init__
+  #   - imports its own El class from a sibling *_elements.py module
+  #   - uses self.click(), self.fill(), self.verify_element_visible(), etc.
+  #   - uses allure.step decorators/context managers for reporting
+  #   - uses self.store() / self.recall() for cross-page data passing
+  #   - uses self.soft_assert() for non-blocking verifications
+  available_actions:
+    - click(selector, description)
+    - fill(selector, value, description)
+    - select_option(selector, value, description)
+    - get_text(selector)
+    - get_value(selector)
+    - is_visible(selector, timeout)
+    - verify_text_visible(text)
+    - verify_element_visible(selector, description, timeout)
+    - verify_element_has_text(selector, expected_text, description)
+    - click_and_verify(click_selector, verify_selector, description, retries, pause_ms)
+    - click_and_wait_for_new_tab(selector, description, nth)
+    - navigate_to(url)
+    - wait_for_page_load(timeout)
+    - take_screenshot(name)
+    - store(key, value)
+    - recall(key, default)
+    - record_artifact(label, value)
+    - soft_assert(condition, message, label)
+    - record_performance(metric_name, elapsed_seconds)
+    - phase(name)
+
+# ── Elements Pattern ──
+elements:
+  # Locators live in a plain class named `El` inside *_elements.py.
+  # Use CSS selectors or data-testid attributes. Example:
+  #   class El:
+  #       USERNAME_INPUT = "#username"
+  #       PASSWORD_INPUT = "#password"
+  #       LOGIN_BUTTON = "button[type='submit']"
+  class_name: El
+  naming_convention: UPPER_SNAKE_CASE
+  preferred_selectors:
+    - "[data-testid='...']"
+    - "#id"
+    - "[aria-label='...']"
+    - "role=button[name='...']"
+
+# ── Test Class Pattern ──
+test_class:
+  # Tests are class-based: TestFeatureName inside test_{feature}.py
+  # Fixtures: page, test_context, test_data, log, env_config
+  naming_pattern: "Test{FeatureName}"
+  markers:
+    - smoke
+    - regression
+    - e2e
+    - data_driven
+    - login
+    - dashboard
+    - accounts
+    - investments
+    - retirement
+    - claims
+    - benefits
+    - performance
+    - browser(name)
+    - order(n)
+    - xdist_group(name)
+  required_fixtures: [page, test_context, log]
+  common_fixtures: [test_data, env_config]
+  allure_decorators:
+    - "@allure.feature('...')"
+    - "@allure.story('...')"
+
+# ── Test Data Pattern ──
+test_data:
+  # JSON files per test, keyed by page/section name.
+  # Path: data/{env}/{scope}/{domain}/test_{feature}.json
+  # Structure:
+  #   {
+  #     "page_section_name": { "field": "value", ... },
+  #     "another_page": { ... }
+  #   }
+  # For credentials: use "from_dotenv" as a sentinel; the framework resolves
+  # via .env at runtime.
+  credential_sentinel: "from_dotenv"
+  env_vars_for_credentials:
+    username: [VOYA_LOGIN_USERNAME, LOGIN_USERNAME]
+    password: [VOYA_LOGIN_PASSWORD, LOGIN_PASSWORD]
+  # Data-driven tests use "scenarios" key:
+  #   { "scenarios": [{"test_id": "sc1", ...}, {"test_id": "sc2", ...}] }
+  data_driven_key: scenarios
+  id_key: test_id
+
+# ── Platform/URL Resolution ──
+platform:
+  # Use core.platform.Platform enum + get_platform_url(env_config, Platform.X)
+  enum_class: core.platform.Platform
+  values:
+    - VOYA_FINANCIAL
+    - VOYA_RETIREMENT
+    - VOYA_INVESTMENTS
+  url_resolution: "get_platform_url(env_config, Platform.VOYA_FINANCIAL)"
+
+# ── TestContext (cross-page data sharing) ──
+test_context:
+  # Per-test isolated store. Use in page objects:
+  #   self.store("policy_id", "POL-12345")     # write
+  #   self.recall("policy_id")                  # read from another page object
+  store_method: "self.store(key, value)"
+  recall_method: "self.recall(key, default)"
+  soft_assert_method: "self.soft_assert(condition, message, label=label)"
+
+# ── CLI Options ──
+cli_options:
+  browser: "--browser-name {chrome|chromium|firefox|webkit|edge}"
+  environment: "--env {dev|stage|prod|uat|qa}"
+  viewport: "--viewport {desktop_screen|desktop|desktop_full_hd|mobile_iphone_14|mobile_pixel_7|tablet_ipad}"
+  slow_mo: "--slow-mo {milliseconds}"
+  parallel: "-n {workers} --dist loadgroup"
+  headed: "HEADED=1"
+  highlight: "HIGHLIGHT=1"
+
+# ── Reporting ──
+reporting:
+  primary: allure
+  allure_results_dir: reports/allure-results
+  logs_dir: reports/logs
+  videos_dir: reports/videos
+  screenshots: on_failure
+
+# ── Dependencies ──
+dependencies:
+  - playwright>=1.58.0
+  - pytest>=8.3.0
+  - pytest-xdist>=3.5.0
+  - allure-pytest>=2.13.5
+  - python-dotenv>=1.0.1
+  - pytest-order>=1.3.0
+
+# ── Code Generation Rules ──
+generation_rules:
+  - "Always extend BasePage for page objects"
+  - "Always create a separate El class in *_elements.py for locators"
+  - "Never inline locator strings in page object methods"
+  - "Use allure.step() context manager for every user-visible action"
+  - "Use self.log.info() for action logging inside page methods"
+  - "Use test_data fixture for data-driven inputs, not hardcoded values"
+  - "Use 'from_dotenv' sentinel for credentials in test data JSON"
+  - "Use get_platform_url() for base URLs, never hardcode domains"
+  - "Use @allure.feature and @allure.story on test classes"
+  - "Use pytest markers (smoke, regression, e2e) on test methods"
+  - "Use self.store()/self.recall() for cross-page data, not return values"
+  - "Use self.soft_assert() for non-critical verifications"
+  - "Place test data JSON at data/{env}/{test_path_after_tests}/test_{name}.json"
+  - "Use self.phase(name) context manager for major test phases"
+  - "Use record_artifact() for values that should appear in test log footer"

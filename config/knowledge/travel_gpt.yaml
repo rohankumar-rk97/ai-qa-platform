@@ -1,0 +1,272 @@
+# Product knowledge pack: TRAVELGPT / VOYA
+#
+# Curated, product-OWNED truth for TravelGPT (voya-frontend / voya-backend).
+# Loaded when a travel_gpt-native work item is the primary story
+# (catalog product: travel_gpt; app: travelgpt).
+#
+# TravelGPT is an AI itinerary-planning platform for travel agents — not a
+# classic single-product booking engine. Lifecycle:
+#   Auth/SSO -> Discover/Home -> AI Chat (or Upload/Template) -> Processing ->
+#   Itinerary playground (edit hotel/sightseeing/transfer/flight/eurorail/
+#   dining) -> Pricing/markup -> Share/Quote/PDF -> Prebook (check availability)
+#   -> Confirm & Push to Trips.
+#
+# `travel_products` are inventorable itinerary line types used for matrix
+# completion when itinerary-level / prebook / push flows change. Dining and
+# feature-gated modules are NOT matrix-expanded like travel products.
+#
+# Cross-product links (depth-1, scoped):
+#   - participates_in trips : Push to Trips hands the itinerary off to Trips.
+#
+# Grounded in: TravelGPT PRD (Voya), Playwright suite under
+# tests/tbo_holidays/travelgpt (+ OnBehalf / push-to-trips E2E), and voya_*
+# API regression domains in tbo-api-automation.
+
+product: travel_gpt
+version: v1
+
+travel_products:
+  - id: hotel
+    label: Hotel
+    notes: >-
+      AI-recommended hotels per destination; change hotel / room in playground;
+      included in prebook availability and push-to-trips.
+  - id: sightseeing
+    label: Sightseeing / Activity
+    notes: >-
+      AI-curated attractions; add/remove/change in playground; included in
+      prebook and push-to-trips.
+  - id: transfer
+    label: Transfer
+    notes: >-
+      Airport-hotel / hotel-hotel transfers; set/update/delete in playground;
+      included in prebook and push-to-trips.
+  - id: flight
+    label: Flight (inter-city)
+    notes: >-
+      Inter-city flight search/filters during planning and in playground;
+      optional in chat secondary inputs (pax/flights step).
+  - id: eurorail
+    label: Eurorail / Train
+    notes: >-
+      Inter-city Eurorail train search/filters; cached results (short TTL) like
+      flights.
+
+booking_add_ons:
+  - id: dining
+    label: Dining / Restaurant
+    notes: >-
+      Restaurant recommendations and change-dining in playground; priced in
+      itinerary totals but not a Trips push line item like hotel/sightseeing/
+      transfer. Targeted coverage when pricing/share/edit dining is in scope.
+  - id: agent_markup
+    label: Agent Markup / Dynamic Pricing
+    notes: >-
+      Percentage markup and multi-currency display on share/quote; exercise in
+      pricing and share flows, not as an itinerary travel line.
+
+schema_only_line_items:
+  - id: custom_break
+    label: Custom Break
+    notes: Custom time blocks in day cards; cover when edit/DnD references them.
+  - id: comment
+    label: Comment (shared itinerary)
+    notes: Customer/agent comments on share URLs; cover when comments/share change.
+
+candidates:
+  - id: live_events
+    label: Live Events
+    notes: >-
+      Feature-gated (allow_live_events). Unconfirmed for matrix — raise consider
+      gap when AC touches events catalog / enquiry.
+  - id: luxury
+    label: Luxury Experiences
+    notes: >-
+      Feature-gated (allowedToViewLuxury / CMS luxury). Unconfirmed for matrix —
+      raise consider gap when AC touches luxury pages or CMS.
+
+open_ended_label: "Other / unspecified TravelGPT components"
+
+# Cross-repo map: Push to Trips leaves TravelGPT and lands in Trips.
+# Used by M1 for CONTEXT_MISSING vs DIVERGENCE when AC names Trips touchpoints
+# but no TripFE/TripAPI change set is in the analysis run.
+integration_repos:
+  trips:
+    ui: TTL-BE-Products/TripFE
+    api: TTL-BE-Products/TripAPI
+    ac_touchpoints:
+      - Push to Trips
+      - Confirm & Push to Trips
+      - trip cart
+      - trip booking
+
+standing_coverage:
+  # ── Cross-cutting invariants (matrix) ──
+  - id: TGPT-INV-1
+    text: >-
+      All inventorable itinerary travel-product types present on a planning
+      session (hotel, sightseeing, transfer, flight, eurorail where applicable)
+      must continue to function in the changed flow — no component-specific
+      regression in playground edit, prebook, pricing, or push-to-trips.
+    severity: must_cover
+    action_owner: qa
+    applies_when: >-
+      The change touches an itinerary-level or product-agnostic flow (e.g.
+      playground, prebook/check availability, pricing, share/quote, push to
+      trips) rather than a single component's isolated logic.
+  - id: TGPT-INV-2
+    text: >-
+      A multi-city itinerary containing a combination of multiple travel-product
+      types (e.g. hotel + sightseeing + transfer) must be exercised for the
+      changed behavior — not only single-product itineraries.
+    severity: must_cover
+    action_owner: qa
+    applies_when: always
+
+  # ── Lifecycle standing coverage ──
+  - id: TGPT-AUTH
+    text: >-
+      Agents authenticate via TBOH/TBOI SSO (or OAuth); unauthenticated users
+      are redirected to login; session/user state loads correctly after SSO.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches auth, SSO redirect, session cookies, or login landing.
+  - id: TGPT-DISCOVER
+    text: >-
+      Discover/Home (landing after login) lets agents start Create New with AI,
+      browse templates, and reach My Trips; entry points remain reachable.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches home/discover, landing CTA, or primary navigation.
+  - id: TGPT-CHAT
+    text: >-
+      AI chat captures trip requirements (destinations, dates, pax/rooms,
+      preferences); secondary inputs (guest details, finalise, dates, optional
+      flights) complete and advance the session toward generation.
+    severity: must_cover
+    action_owner: qa
+    applies_when: >-
+      change touches chat, secondary inputs, guest/pax form, flights toggle, or
+      planning-session status during INPUT_GATHERING.
+  - id: TGPT-GENERATE
+    text: >-
+      Itinerary generation progresses through processing statuses
+      (routing → itinerary generation → dining/routing → completed) and lands
+      on a usable playground itinerary without stuck/error states.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches processing status, generation pipeline, or session completion.
+  - id: TGPT-EDIT
+    text: >-
+      Playground edit paths work for the affected travel products: change hotel/
+      room, change sightseeing, change/set transfer, change flight/eurorail,
+      reorder via drag-and-drop; saves persist on the planning session.
+    severity: must_cover
+    action_owner: qa
+    applies_when: >-
+      change touches itinerary playground, day cards, hotel/sightseeing/transfer/
+      flight drawers, or drag-and-drop editing.
+  - id: TGPT-PRICING
+    text: >-
+      Cumulative itinerary pricing remains correct after edits; agent markup and
+      multi-currency display (per-person vs total where applicable) stay
+      consistent on itinerary and share/quote views.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches pricing, markup, currency, or totals display.
+  - id: TGPT-SHARE
+    text: >-
+      Share/quote flows produce a client-facing view (filters, PDF/email where
+      in scope) with correct trip content and pricing visibility toggles.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches share, quotes, PDF export, or email itinerary.
+  - id: TGPT-PREBOOK
+    text: >-
+      Check Availability / prebook verifies hotels, transfers, and sightseeing;
+      available vs unavailable items are surfaced with resolution paths (e.g.
+      alternative rooms); post-prebook countdown and summary (name, price, pax)
+      are correct before push.
+    severity: must_cover
+    action_owner: qa
+    applies_when: >-
+      change touches prebook, check availability, job progress, or unavailable-
+      item resolution.
+  - id: TGPT-PUSH
+    text: >-
+      Confirm & Push to Trips hands off the prebooked itinerary with correct
+      items and price, and redirects to the Trips booking journey
+      (VITE_PUSH_TO_TRIPS_URL / TripFE).
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches push to trips, book-trip handoff, or post-prebook confirm.
+  - id: TGPT-MYTRIPS
+    text: >-
+      My Trips lists sessions by status tabs (Drafts, Shared, Frozen, Completed;
+      Admin View All when privileged); search, open, and delete behave correctly.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches My Trips / saved trips dashboard or session delete.
+  - id: TGPT-TEMPLATES
+    text: >-
+      Template library listing supports filter/sort/search; view and customize
+      create a personal planning session from a template.
+    severity: consider
+    action_owner: qa
+    applies_when: change touches listing/templates, customize, or template share.
+  - id: TGPT-UPLOAD
+    text: >-
+      Upload-enabled agents can upload PDF/Word/images; AI extraction + secondary
+      review feeds the same generation pipeline as chat.
+    severity: consider
+    action_owner: qa
+    applies_when: >-
+      change touches upload itinerary, allowed_to_upload_itinerary gating, or
+      create-new-with-AI upload path.
+  - id: TGPT-ONBEHALF
+    text: >-
+      OnBehalfAgency admin flow: agency search (by name and by AccountCode),
+      results show AgencyName (AccountCode), member selection, and Proceed
+      continues planning under the selected agency context through itinerary
+      and push-to-trips when in scope.
+    severity: must_cover
+    action_owner: qa
+    applies_when: >-
+      change touches AdminPage / OnBehalfAgency, GetAllAgency / AccountCode
+      search, agency cache, or on-behalf member selection.
+  - id: TGPT-FEATURE-GATES
+    text: >-
+      Feature-gated modules (luxury whitelist, live events, upload, admin View
+      All) remain correctly gated — unauthorized users must not access gated UI
+      or APIs; authorized users retain access.
+    severity: consider
+    action_owner: qa
+    applies_when: >-
+      change touches feature flags, allow_live_events, allowedToViewLuxury,
+      allowed_to_upload_itinerary, or admin privileges.
+  - id: TGPT-I18N
+    text: >-
+      Translation and locale/currency formatting remain coherent for supported
+      languages when i18n or currency utilities change.
+    severity: consider
+    action_owner: qa
+    applies_when: change touches translation, VITE_SHOULD_TRANSLATE, or currency formatting.
+
+participates_in:
+  - product: trips
+    relationship: booking_handoff
+    touchpoints:
+      - Push to Trips
+      - Confirm & Push to Trips
+      - trip cart
+      - trip price breakdown
+      - trip payment
+      - trip confirmation
+    inherit_invariants:
+      - TRIPS-INV-1
+    coverage: >-
+      TravelGPT hands a prebooked multi-product itinerary to Trips via Confirm &
+      Push to Trips. When TravelGPT prebook, item composition, pricing, or push
+      payload changes, verify the handoff still lands in Trips with the correct
+      line items and price, and that the trip journey (cart -> pax -> payment ->
+      confirmation) remains viable for the pushed products.

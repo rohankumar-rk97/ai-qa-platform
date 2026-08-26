@@ -1,0 +1,98 @@
+# Product knowledge pack: FLIGHT
+#
+# Curated, product-OWNED truth for the Flight product. Loaded when a
+# flight-native work item is the primary story.
+#
+# NOTE: there is no Flight dev repo in the catalog yet, so this pack is INERT
+# until a Flight component (product: flight) is added to qa-catalog.yaml. It is
+# authored now to capture flight's distinct journey.
+#
+# Flight lifecycle differs from other products:
+#   Search -> FAREQUOTE (not prebook) -> Pax entry -> Booking creation ->
+#   Accounting -> Amendment -> Cancellation.
+# Amendment IS supported for flight (like hotel; unlike the other ancillaries).
+#
+# Cross-product links (depth-1, scoped):
+#   - participates_in trips      : a flight is a line item inside a Trip.
+#   - participates_in accounting : a flight is invoiced via the ANCILLARY API.
+
+product: flight
+version: v1
+
+travel_products: []
+booking_add_ons: []
+schema_only_line_items: []
+candidates: []
+
+open_ended_label: "Other / unspecified flight components"
+
+standing_coverage:
+  - id: FLIGHT-SEARCH
+    text: Flight search/results return correct availability, fares, and itinerary options.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight search, results, availability, or fares.
+  - id: FLIGHT-FAREQUOTE
+    text: >-
+      Farequote re-validates fare and availability before booking (flight's
+      equivalent of prebook); fare/availability changes are surfaced to the user.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight farequote, fare re-validation, or repricing.
+  - id: FLIGHT-PAX
+    text: Passenger details (and any required travel-document info) are captured and validated.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight pax entry or validation.
+  - id: FLIGHT-BOOKING
+    text: Booking creation persists the flight booking with correct status, PNR, and references.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight booking creation, status, or PNR/confirmation.
+  - id: FLIGHT-ACCOUNTING
+    text: Invoice is generated via the ANCILLARY invoicing API; totals match the booking.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight invoicing, totals, or the booking->accounting handoff.
+  - id: FLIGHT-AMEND
+    text: >-
+      Amending a flight booking (date/route/pax change) updates the booking and
+      re-invoices/adjusts accounting correctly.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight amendment, reissue, or date/route change.
+  - id: FLIGHT-CANCEL
+    text: Cancelling a flight booking reverses booking and accounting (refund/credit note) per fare rules.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches flight cancellation, void, or refundability.
+
+participates_in:
+  - product: trips
+    relationship: line_item
+    touchpoints:
+      - trip cart
+      - passenger / pax page
+      - trip price breakdown
+      - trip payment
+      - trip confirmation
+    inherit_invariants:
+      - TRIPS-INV-1
+    coverage: >-
+      A flight is sold as a line item within a multi-product Trip. When flight
+      fares / availability / rules change, verify the flight leg still renders,
+      prices, and settles correctly within the Trip booking journey
+      (cart -> pax -> payment -> confirmation), alongside other line items.
+  - product: accounting
+    relationship: invoiced_by
+    touchpoints:
+      - invoice generation
+      - amendment re-invoicing
+      - cancellation refund / credit note
+    inherit_invariants:
+      - ACC-INV-1
+      - ACC-INV-2
+    coverage: >-
+      Flight bookings are invoiced through the ANCILLARY invoicing API. When
+      booking/amendment/cancellation behavior changes, verify the correct
+      invoicing API version is used and accounting reconciles with the booking.

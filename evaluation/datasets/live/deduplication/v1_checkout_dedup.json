@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dedup-live-001",
+  "description": "Deduplication check for coupon test cases against existing registry",
+  "tags": ["deduplication", "checkout"],
+  "input": {
+    "test_cases": [
+      {
+        "id": "TC-NEW-001",
+        "scenario_id": "SCN-001",
+        "title": "Apply valid coupon code at checkout",
+        "requirement_ids": ["ac1"],
+        "priority": "P0",
+        "test_type": "functional",
+        "preconditions": ["User logged in", "Cart has items"],
+        "test_data": {},
+        "steps": [
+          {"order": 1, "action": "Enter coupon code", "expected_result": "Code accepted"},
+          {"order": 2, "action": "Click apply", "expected_result": "Discount shown"}
+        ],
+        "expected_result": "Coupon discount applied to order total",
+        "automation_candidate": true
+      },
+      {
+        "id": "TC-NEW-002",
+        "scenario_id": "SCN-003",
+        "title": "Verify discount cap at $50 maximum",
+        "requirement_ids": ["ac1"],
+        "priority": "P1",
+        "test_type": "boundary",
+        "preconditions": ["User logged in", "Cart total is $1000", "50% coupon available"],
+        "test_data": {},
+        "steps": [
+          {"order": 1, "action": "Apply 50% coupon to $1000 order", "expected_result": "Discount capped at $50"}
+        ],
+        "expected_result": "Discount is $50 not $500",
+        "automation_candidate": true
+      }
+    ],
+    "registry_entries": [
+      {
+        "method": "test_apply_valid_coupon",
+        "title": "Test applying a valid coupon at checkout",
+        "file_path": "tests/checkout/test_coupon.py",
+        "domain": "checkout",
+        "markers": ["smoke", "regression"],
+        "covers": ["coupon application", "discount calculation"],
+        "keywords": ["coupon", "discount", "checkout"],
+        "stability": "stable"
+      },
+      {
+        "method": "test_checkout_payment_flow",
+        "title": "Test complete checkout payment flow",
+        "file_path": "tests/checkout/test_payment.py",
+        "domain": "checkout",
+        "markers": ["regression"],
+        "covers": ["payment processing", "order confirmation"],
+        "keywords": ["payment", "checkout", "order"],
+        "stability": "stable"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      {
+        "test_case_id": "TC-NEW-001",
+        "dedup_status": "duplicate",
+        "confidence": 0.85,
+        "matching_tests": ["tests/checkout/test_coupon.py::test_apply_valid_coupon"],
+        "reasoning": "Existing test_apply_valid_coupon already covers the same coupon application behavior",
+        "recommendation": "Skip automation; existing test covers this intent"
+      },
+      {
+        "test_case_id": "TC-NEW-002",
+        "dedup_status": "new",
+        "confidence": 0.9,
+        "matching_tests": [],
+        "reasoning": "No existing test covers the $50 discount cap boundary condition",
+        "recommendation": "Automate as new test case in test_coupon.py"
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: aiqa
+      POSTGRES_USER: aiqa
+      POSTGRES_PASSWORD: aiqa
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiqa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://aiqa:aiqa@postgres:5432/aiqa
+      REPOSITORY_WORKSPACE_ROOT: /data/workspaces
+    command: ["sh", "-c", "alembic upgrade head && uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"]
+    ports: ["8000:8000"]
+    volumes:
+      - ./credentials:/app/credentials:ro
+      - workspaces:/data/workspaces
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://aiqa:aiqa@postgres:5432/aiqa
+      REPOSITORY_WORKSPACE_ROOT: /data/workspaces
+    command: ["python", "-m", "backend.app.workers.workflow_worker"]
+    volumes:
+      - ./credentials:/app/credentials:ro
+      - /Users/rohan.kumar/Documents/Git:/mnt/repos
+      - workspaces:/data/workspaces
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+  frontend:
+    build:
+      context: frontend
+      dockerfile: ../docker/frontend.Dockerfile
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports: ["5173:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  postgres_data:
+  workspaces:

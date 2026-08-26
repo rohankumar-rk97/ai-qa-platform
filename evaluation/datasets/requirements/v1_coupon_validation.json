@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "id": "req-coupon-001",
+  "ticket_text": "As a shopper I can apply a coupon code at checkout. Acceptance: valid coupon reduces total; expired coupon shows error; blank coupon is rejected.",
+  "expected": {
+    "acceptance_criteria": [
+      {
+        "id": "ac1",
+        "text": "valid coupon reduces total"
+      },
+      {
+        "id": "ac2",
+        "text": "expired coupon shows error"
+      },
+      {
+        "id": "ac3",
+        "text": "blank coupon is rejected"
+      }
+    ]
+  },
+  "predicted": {
+    "acceptance_criteria": [
+      {
+        "id": "ac1",
+        "text": "valid coupon reduces total"
+      },
+      {
+        "id": "ac2",
+        "text": "expired coupon shows error"
+      },
+      {
+        "id": "ac3",
+        "text": "blank coupon is rejected"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+name: python-pytest-playwright
+version: "1.0.0"
+automation:
+  language: python
+  framework: pytest
+  ui_framework: playwright
+  api_framework: httpx
+  architecture: page-object
+validation:
+  compile_command: "python -m compileall {target}"
+  lint_command: "ruff check {target}"
+  unit_test_command: "pytest -q"
+  targeted_test_command: "pytest -q {target}"
+execution:
+  result_format: pytest-xml
+  working_directory: "."
+safety:
+  allowed_command_types: [compile, lint, unit_test, targeted_test]
+  protected_paths: [".git", "pyproject.toml"]

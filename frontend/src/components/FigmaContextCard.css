@@ -1,0 +1,153 @@
+/* ─── Figma Context Card ──────────────────────────────────────────────────── */
+
+.figma-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-alt, #f3f0ff);
+  color: var(--accent, #7c3aed);
+}
+
+.figma-context-section {
+  margin-bottom: 1rem;
+}
+
+.figma-context-section:last-child {
+  margin-bottom: 0;
+}
+
+.figma-context-heading {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted, #6b7280);
+  margin: 0 0 0.5rem;
+}
+
+.figma-context-heading--warn {
+  color: var(--warn, #d97706);
+}
+
+.figma-context-section--errors {
+  border-top: 1px solid var(--line, #e5e7eb);
+  padding-top: 0.75rem;
+}
+
+/* ─── Design Items ────────────────────────────────────────────────────────── */
+
+.figma-design-item {
+  background: var(--surface, #f9fafb);
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.figma-design-item:last-child {
+  margin-bottom: 0;
+}
+
+.figma-design-header {
+  margin-bottom: 0.5rem;
+}
+
+.figma-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  color: var(--accent, #7c3aed);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.figma-file-link:hover {
+  text-decoration: underline;
+}
+
+/* ─── Stats Row ───────────────────────────────────────────────────────────── */
+
+.figma-design-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.figma-stat {
+  font-size: 0.8rem;
+  color: var(--ink-muted, #6b7280);
+  background: var(--surface-alt, #f3f0ff);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+/* ─── Detail Lists ────────────────────────────────────────────────────────── */
+
+.figma-detail-list {
+  margin-top: 0.4rem;
+}
+
+.figma-detail-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted, #6b7280);
+}
+
+.figma-names-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0;
+}
+
+.figma-names-list li {
+  font-size: 0.8rem;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+/* ─── Parsed Documents ────────────────────────────────────────────────────── */
+
+.parsed-docs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.parsed-doc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line, #e5e7eb);
+  font-size: 0.85rem;
+}
+
+.parsed-doc-item:last-child {
+  border-bottom: none;
+}
+
+.parsed-doc-name {
+  font-weight: 500;
+}
+
+/* ─── Errors ──────────────────────────────────────────────────────────────── */
+
+.figma-errors-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.figma-error-item {
+  font-size: 0.8rem;
+  color: var(--warn, #d97706);
+  padding: 0.25rem 0;
+}

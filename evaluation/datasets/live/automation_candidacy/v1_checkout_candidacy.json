@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cand-live-001",
+  "description": "Automation candidacy scoring for checkout coupon test cases",
+  "tags": ["candidacy", "checkout", "automation"],
+  "input": {
+    "test_cases": [
+      {
+        "id": "TC-001",
+        "scenario_id": "SCN-001",
+        "title": "Apply 10% coupon to $100 order reduces total to $90",
+        "requirement_ids": ["ac1"],
+        "priority": "P0",
+        "test_type": "functional",
+        "preconditions": ["User is logged in", "Cart has items totaling $100"],
+        "test_data": {"coupon_code": "SAVE10", "order_total": 100.00},
+        "steps": [
+          {"order": 1, "action": "Navigate to checkout", "expected_result": "Page loads"},
+          {"order": 2, "action": "Enter coupon SAVE10", "expected_result": "Accepted"},
+          {"order": 3, "action": "Click Apply", "expected_result": "Discount shown"}
+        ],
+        "expected_result": "Order total reduced to $90.00",
+        "automation_candidate": true
+      },
+      {
+        "id": "TC-002",
+        "scenario_id": "SCN-002",
+        "title": "Visual verification of discount badge styling",
+        "requirement_ids": ["ac5"],
+        "priority": "P2",
+        "test_type": "functional",
+        "preconditions": ["Coupon already applied"],
+        "test_data": {},
+        "steps": [
+          {"order": 1, "action": "Observe discount badge", "expected_result": "Badge is green with correct text"}
+        ],
+        "expected_result": "Discount badge matches design spec",
+        "automation_candidate": false
+      }
+    ],
+    "dedup_results": [
+      {
+        "test_case_id": "TC-001",
+        "dedup_status": "new",
+        "confidence": 0.9,
+        "matching_tests": [],
+        "reasoning": "No existing test",
+        "recommendation": "Automate"
+      },
+      {
+        "test_case_id": "TC-002",
+        "dedup_status": "new",
+        "confidence": 0.85,
+        "matching_tests": [],
+        "reasoning": "No existing visual test",
+        "recommendation": "Consider manual"
+      }
+    ],
+    "registry_entries": [
+      {
+        "method": "test_checkout_payment_flow",
+        "title": "Test complete checkout payment flow",
+        "file_path": "tests/checkout/test_payment.py",
+        "domain": "checkout",
+        "markers": ["regression"],
+        "covers": ["payment processing"],
+        "keywords": ["payment", "checkout"],
+        "stability": "stable"
+      }
+    ],
+    "automation_profile": "python-pytest-playwright-voya"
+  },
+  "expected": {
+    "results": [
+      {
+        "test_case_id": "TC-001",
+        "automation_score": 82,
+        "factors_for": ["P0 priority", "deterministic outcome", "stable feature", "existing page objects"],
+        "factors_against": [],
+        "confidence": 0.9,
+        "candidate": true,
+        "surface": "ui",
+        "recommendation": "automate_ui",
+        "reasoning": "High-priority functional test with deterministic validation — ideal for Playwright UI automation",
+        "suggested_test_file": "tests/checkout/test_coupon_apply.py",
+        "reusable_page_objects": ["CheckoutPage"],
+        "new_page_objects_needed": []
+      },
+      {
+        "test_case_id": "TC-002",
+        "automation_score": 25,
+        "factors_for": [],
+        "factors_against": ["visual verification", "low priority P2", "subjective pass criteria"],
+        "confidence": 0.8,
+        "candidate": false,
+        "surface": "ui",
+        "recommendation": "manual_only",
+        "reasoning": "Visual styling verification is subjective and better suited for manual review or dedicated visual regression tools",
+        "suggested_test_file": null,
+        "reusable_page_objects": [],
+        "new_page_objects_needed": []
+      }
+    ]
+  }
+}

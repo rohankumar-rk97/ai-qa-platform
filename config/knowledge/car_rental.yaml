@@ -1,0 +1,83 @@
+# Product knowledge pack: CAR RENTAL
+#
+# Curated, product-OWNED truth for the Car Rental product (TTL-BE-Products/CarRental).
+# Loaded when a car-rental-native work item is the primary story.
+#
+# Car rental lifecycle (no amendment stage — amendment is flight/hotel only):
+# Search -> Prebook -> Pax entry -> Booking creation -> Accounting -> Cancellation.
+#
+# Cross-product links (depth-1, scoped):
+#   - participates_in trips      : a car rental is a line item inside a Trip.
+#   - participates_in accounting : a car rental is invoiced via the ANCILLARY API.
+
+product: car_rental
+version: v1
+
+travel_products: []
+booking_add_ons: []
+schema_only_line_items: []
+candidates: []
+
+open_ended_label: "Other / unspecified car rental components"
+
+standing_coverage:
+  - id: CAR_RENTAL-SEARCH
+    text: Car rental search/results return correct availability, vehicle classes, and pricing.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches car rental search, results, availability, or pricing.
+  - id: CAR_RENTAL-PREBOOK
+    text: Prebook re-validates availability and price before booking; changes surfaced to the user.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches car rental prebook or price/availability re-validation.
+  - id: CAR_RENTAL-PAX
+    text: Driver/pax details (e.g. driver age) and pickup/return are captured and validated.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches car rental driver/pax entry, pickup/return, or validation.
+  - id: CAR_RENTAL-BOOKING
+    text: Booking creation persists the car rental booking with correct status, confirmation, and references.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches car rental booking creation, status, or confirmation.
+  - id: CAR_RENTAL-ACCOUNTING
+    text: Invoice is generated via the ANCILLARY invoicing API; totals match the booking.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches car rental invoicing, totals, or the booking->accounting handoff.
+  # NOTE: Amendment is NOT supported for car rental (only flight + hotel).
+  - id: CAR_RENTAL-CANCEL
+    text: Cancelling a car rental booking reverses booking and accounting (refund/credit note) per policy.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches car rental cancellation or refundability.
+
+participates_in:
+  - product: trips
+    relationship: line_item
+    touchpoints:
+      - trip cart
+      - passenger / pax page
+      - trip price breakdown
+      - trip payment
+      - trip confirmation
+    inherit_invariants:
+      - TRIPS-INV-1
+    coverage: >-
+      A car rental is sold as a line item within a multi-product Trip. When car
+      rental pricing / availability / options change, verify the car rental leg
+      still renders, prices, and settles correctly within the Trip booking
+      journey (cart -> pax -> payment -> confirmation), alongside other line items.
+  - product: accounting
+    relationship: invoiced_by
+    touchpoints:
+      - invoice generation
+      - cancellation refund / credit note
+    inherit_invariants:
+      - ACC-INV-1
+      - ACC-INV-2
+    coverage: >-
+      Car rental bookings are invoiced through the ANCILLARY invoicing API. When
+      booking/amendment/cancellation behavior changes, verify the correct
+      invoicing API version is used and accounting reconciles with the booking.

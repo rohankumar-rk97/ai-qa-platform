@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "id": "req-login-002",
+  "ticket_text": "Users must complete MFA after password login. Invalid OTP shows an error. After 5 failures the account locks.",
+  "expected": {
+    "acceptance_criteria": [
+      {
+        "id": "ac1",
+        "text": "Users must complete MFA after password login"
+      },
+      {
+        "id": "ac2",
+        "text": "Invalid OTP shows an error"
+      },
+      {
+        "id": "ac3",
+        "text": "After 5 failures the account locks"
+      }
+    ]
+  },
+  "predicted": {
+    "acceptance_criteria": [
+      {
+        "id": "ac1",
+        "text": "Users must complete MFA after password login"
+      },
+      {
+        "id": "ac2",
+        "text": "Invalid OTP shows an error"
+      },
+      {
+        "id": "acx",
+        "text": "Biometric login is supported"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "id": "req-live-002",
+  "description": "Multi-factor authentication on login — OTP via email",
+  "tags": ["auth", "mfa", "security"],
+  "input": {
+    "ticket_id": "AUTH-567",
+    "ticket": "As a user, I want to verify my identity with a one-time password (OTP) sent to my email after entering my credentials, so that my account is protected from unauthorized access.\n\nAcceptance Criteria:\n- After valid username/password, an OTP is sent to the registered email\n- The OTP is 6 digits and expires after 5 minutes\n- User has 3 attempts to enter the correct OTP before lockout\n- After lockout, user must wait 15 minutes or contact support\n- Successful OTP entry grants access and creates a session\n\nEdge Cases:\n- User with no email on file should be prompted to add one\n- If email delivery fails, show retry option after 30 seconds",
+    "context": [
+      {
+        "id": "kb-002",
+        "source_type": "design_doc",
+        "source_uri": "https://wiki.internal/auth/mfa-design",
+        "content": "OTP service uses AWS SES for delivery. OTPs stored as bcrypt hashes in Redis with TTL. Rate limiting at gateway level prevents brute force.",
+        "score": 0.88,
+        "metadata": {}
+      }
+    ]
+  },
+  "expected": {
+    "acceptance_criteria": [
+      {"id": "ac1", "text": "OTP sent to registered email after valid credentials"},
+      {"id": "ac2", "text": "OTP is 6 digits and expires after 5 minutes"},
+      {"id": "ac3", "text": "3 attempts before lockout"},
+      {"id": "ac4", "text": "15 minute lockout or contact support"},
+      {"id": "ac5", "text": "successful OTP grants access and creates session"}
+    ],
+    "functional_requirements": [
+      "6-digit OTP format",
+      "5-minute OTP expiry",
+      "3 attempt limit",
+      "15 minute lockout period",
+      "email delivery with retry after 30 seconds"
+    ],
+    "business_rules": [
+      {"id": "br1", "text": "OTP expires after 5 minutes", "source": "ticket"},
+      {"id": "br2", "text": "3 attempts before lockout", "source": "ticket"},
+      {"id": "br3", "text": "15 minute lockout duration", "source": "ticket"}
+    ],
+    "ambiguities": [
+      "Should remember-device option be offered after successful MFA?",
+      "What happens to active sessions when MFA is newly enabled on an account?"
+    ],
+    "unknowns": [
+      "No specification for SMS as alternative OTP channel"
+    ]
+  }
+}

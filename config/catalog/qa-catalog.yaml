@@ -1,0 +1,211 @@
+# AI QA Platform catalog (seeded from tbo-qa-agents).
+#
+# Secrets NEVER live here. Org/project/repo maps and brand platforms only.
+# `dev_repo` values are GitHub owner/repo slugs used for routing context.
+# Clone/PR allowlisting uses `repositories` plus each component's `test_repo`
+# (and optional `azure_repository` when Azure Repos names differ).
+#
+azure_org: https://dev.azure.com/TTL-TBOTECH
+# Default project for project-scoped Azure DevOps APIs. Work items are read at
+# organization scope, so tickets in other projects (voya, Hotels, ...) still resolve.
+azure_project: TBO-Charter 2024
+# Explicit clone/PR allowlist. Derived names from qa_repos + components are merged in.
+repositories:
+  - TTL-QA/tbo-api-automation
+  - TTL-QA/tbo-playwright-automation
+  - TTL-QA/voya-playwright-automation
+target_branch: main
+allowed_target_branches: [main, master]
+
+# QA automation mono-repos (TTL-QA org). Generators push test PRs here.
+qa_repos:
+  api: TTL-QA/tbo-api-automation
+  ui: TTL-QA/tbo-playwright-automation
+  ui_voya: TTL-QA/voya-playwright-automation
+
+# Brand/platform registry. A platform is a first-class brand (a TBO website), NOT
+# an execution environment. `framework_platform` is the string the test mono-repo's
+# core/platform.py Platform enum understands; `default_env` is the test env
+# (config/environments/<env>.json) used for that brand unless --env overrides it.
+#   - tbo_holidays & classic_vacations SHARE app code (classic_vacations is its own
+#     platform, not a cvprod/cvlab env of tbo_holidays).
+#   - tboi (travelboutiqueonline.com) shares SOME apps and adds India-specific ones.
+# NOTE(team): set CLASSIC_VACATIONS in core/platform.py and confirm default_env per
+# brand (prod/stage/cvprod). Update placeholders below as the framework lands.
+platforms:
+  - id: tbo_holidays
+    label: TBO Holidays (global agents)
+    host: tboholidays.com
+    framework_platform: TBO_HOLIDAYS
+    default_env: prod
+  - id: classic_vacations
+    label: Classic Vacations (acquired company)
+    host: classicvacations.com
+    framework_platform: CLASSIC_VACATIONS
+    default_env: cvprod
+    shares_app_code_with: tbo_holidays
+  - id: tboi
+    label: TravelBoutiqueOnline (India agencies)
+    host: travelboutiqueonline.com
+    framework_platform: TBOI
+    default_env: prod
+
+components:
+  # ── Trips (shell: cart, pax, payment, trip summary) ──
+  - dev_repo: TTL-BE-Products/TripFE
+    product: trips
+    surface: ui
+    # Verified from AB#163207 linked PRs (1247/1248/1249).
+    github_connection_id: c92608ce-f58d-4f05-b423-36516c38f2f6
+    test_repo: TTL-QA/tbo-playwright-automation
+    # Local clone folder is misspelled (...wirght...) while the repo slug is not.
+    local_dir: tbo-playwirght-automation
+    app: trips
+    # Trips is a TBOH-only app; classic_vacations shares the same app code.
+    platforms: [tbo_holidays, classic_vacations]
+    rp_project: tbo-automation
+
+  - dev_repo: TTL-BE-Products/TripAPI
+    product: trips
+    surface: api
+    # Verified from AB#163410 linked PRs (1531/1532/1533).
+    github_connection_id: db06a130-a4cf-41df-ad0c-c3ec3cda90c9
+    test_repo: TTL-QA/tbo-api-automation
+    domain: trips
+    protocols: [graphql]
+    platforms: [tbo_holidays, classic_vacations]
+    rp_project: tbo-automation
+
+  - dev_repo: TTL-BE-Products/TboTripsKafkaConsumer
+    product: trips
+    surface: api
+    # Verified from AB#152708 linked PR #148 / commits (itinerary source id).
+    github_connection_id: e73d58e1-1721-4457-b768-51e0e3400d80
+    test_repo: TTL-QA/tbo-api-automation
+    domain: trips
+    protocols: [kafka]
+    platforms: [tbo_holidays, classic_vacations]
+    rp_project: tbo-automation
+
+  # ── Hotels (independent product; pack: knowledge/hotels.yaml, participates_in trips) ──
+  - dev_repo: TTL-BE-Products/HotelsNext
+    product: hotels
+    surface: ui
+    # Verified from AB#152708 linked commits (manual booking flow).
+    github_connection_id: 54185bac-59ec-49ad-871f-c19decacd4f2
+    test_repo: TTL-QA/tbo-playwright-automation
+    dev_local_dir: HotelsNext
+    app: hotels
+    # Shared app — served by all three brands.
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  - dev_repo: TTL-BE-Products/HotelsNextAPI
+    product: hotels
+    surface: api
+    github_connection_id: REPLACE_WITH_HOTELSNEXTAPI_CONNECTION_GUID
+    test_repo: TTL-QA/tbo-api-automation
+    dev_local_dir: HotelsNextAPI
+    domain: hotels
+    protocols: [graphql]
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  # ── Sightseeing (independent product) ──
+  - dev_repo: TTL-TBOH/Sightseeing
+    product: sightseeing
+    surface: ui
+    github_connection_id: REPLACE_WITH_SIGHTSEEING_CONNECTION_GUID
+    test_repo: TTL-QA/tbo-playwright-automation
+    dev_local_dir: Sightseeing
+    app: sightseeing
+    # Shared app — served by all three brands.
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  # ── Transfers (independent product) ──
+  - dev_repo: TTL-TBOH/Transfers
+    product: transfers
+    surface: ui
+    github_connection_id: REPLACE_WITH_TRANSFERS_CONNECTION_GUID
+    test_repo: TTL-QA/tbo-playwright-automation
+    dev_local_dir: Transfers
+    app: transfers
+    # Shared app — served by all three brands.
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  # ── Car Rental (independent product) ──
+  - dev_repo: TTL-BE-Products/CarRental
+    product: car_rental
+    surface: ui
+    github_connection_id: REPLACE_WITH_CARRENTAL_CONNECTION_GUID
+    test_repo: TTL-QA/tbo-playwright-automation
+    dev_local_dir: CarRental
+    app: car_rental
+    # Shared app — served by all three brands.
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  # ── TBO Catalyst / Backoffice (no pack yet → M1 runs delta-only) ──
+  - dev_repo: TTL-TBOHV2/TBOHBackofficeWeb
+    product: tbo_catalyst
+    surface: ui
+    # Verified from AB#163228 linked PRs (2581/2582).
+    github_connection_id: 6939a762-f435-4111-966d-2d3b47283048
+    test_repo: TTL-QA/tbo-playwright-automation
+    dev_local_dir: TBOHBackofficeWeb
+    app: backoffice
+    # TBOH-only backoffice; classic_vacations shares the same app code.
+    platforms: [tbo_holidays, classic_vacations]
+    rp_project: tbo-automation
+
+  - dev_repo: TTL-TBOHV2/Backoffice-CommonLibrary
+    product: tbo_catalyst
+    surface: api
+    # Verified from AB#163228 linked PRs (1294/1297/1309).
+    github_connection_id: 55d57d0b-e1d4-476e-95bb-68927f79b499
+    test_repo: TTL-QA/tbo-api-automation
+    dev_local_dir: Backoffice-CommonLibrary
+    domain: backoffice
+    platforms: [tbo_holidays, classic_vacations]
+    rp_project: tbo-automation
+
+  # ── TravelGPT / Voya (AB#166825 verified) ──
+  - dev_repo: TTL-TBOHV2/voya-frontend
+    product: travel_gpt
+    surface: ui
+    # Verified from AB#166825 linked PR #632 / commits.
+    github_connection_id: 90d3afe8-a008-4d55-9b50-af9ca3ec4d41
+    test_repo: TTL-QA/tbo-playwright-automation
+    local_dir: voya-playwright-automation
+    dev_local_dir: voya-frontend
+    app: travelgpt
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  - dev_repo: TTL-TBOHV2/voya-backend
+    product: travel_gpt
+    surface: api
+    # Verified from AB#166825 linked PR #713 / commits.
+    github_connection_id: 5141ce77-9b54-4bd8-a946-776c00f395ce
+    test_repo: TTL-QA/tbo-api-automation
+    dev_local_dir: voya-backend
+    domain: travel_gpt
+    protocols: [graphql]
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation
+
+  # ── Accounting / invoicing (separate team; pack: knowledge/accounting.yaml) ──
+  # TODO(team): set the real dev_repo slug(s) and connection GUID. If the hotel
+  # and ancillary invoicing APIs live in SEPARATE repos, add one entry each
+  # (both product: accounting). Blast-radius mapping lives in accounting.yaml.
+  - dev_repo: REPLACE_WITH_ACCOUNTING_REPO_SLUG
+    product: accounting
+    surface: api
+    github_connection_id: REPLACE_WITH_ACCOUNTING_CONNECTION_GUID
+    test_repo: TTL-QA/tbo-api-automation
+    domain: accounting
+    # Invoicing serves every brand's bookings.
+    platforms: [tbo_holidays, classic_vacations, tboi]
+    rp_project: tbo-automation

@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "id": "review-live-001",
+  "description": "Independent review of checkout coupon test cases",
+  "tags": ["review", "checkout"],
+  "input": {
+    "requirement": {
+      "id": "REQ-001",
+      "ticket_id": "SHOP-1234",
+      "summary": "Apply coupon code at checkout",
+      "description": "Shoppers can apply percentage-based coupon codes at checkout.",
+      "acceptance_criteria": [
+        {"id": "ac1", "text": "valid coupon reduces order total", "source": "ticket"},
+        {"id": "ac2", "text": "expired coupon shows error", "source": "ticket"},
+        {"id": "ac3", "text": "empty coupon disables apply button", "source": "ticket"},
+        {"id": "ac4", "text": "cannot stack coupons", "source": "ticket"},
+        {"id": "ac5", "text": "discount shown in order summary", "source": "ticket"}
+      ],
+      "functional_requirements": ["percentage discounts", "$50 cap", "case-insensitive"],
+      "business_rules": [],
+      "dependencies": [],
+      "affected_components": ["checkout-ui"],
+      "positive_scenarios": [],
+      "negative_scenarios": [],
+      "boundary_conditions": [],
+      "ambiguities": [],
+      "unknowns": []
+    },
+    "scenarios": [
+      {
+        "id": "SCN-001",
+        "title": "Apply valid coupon",
+        "description": "Test valid coupon application",
+        "requirement_ids": ["ac1"],
+        "test_type": "functional",
+        "rationale": "Happy path"
+      },
+      {
+        "id": "SCN-002",
+        "title": "Expired coupon error",
+        "description": "Test expired coupon handling",
+        "requirement_ids": ["ac2"],
+        "test_type": "negative",
+        "rationale": "Sad path"
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-001",
+        "scenario_id": "SCN-001",
+        "title": "Apply 10% coupon successfully",
+        "requirement_ids": ["ac1"],
+        "priority": "P0",
+        "test_type": "functional",
+        "preconditions": ["Logged in", "Cart has items"],
+        "test_data": {"coupon": "SAVE10"},
+        "steps": [
+          {"order": 1, "action": "Enter coupon", "expected_result": "Accepted"},
+          {"order": 2, "action": "Click Apply", "expected_result": "Discount shown"}
+        ],
+        "expected_result": "Total reduced by 10%",
+        "automation_candidate": true
+      },
+      {
+        "id": "TC-002",
+        "scenario_id": "SCN-002",
+        "title": "Expired coupon shows error",
+        "requirement_ids": ["ac2"],
+        "priority": "P1",
+        "test_type": "negative",
+        "preconditions": ["Logged in", "Expired coupon exists"],
+        "test_data": {"coupon": "EXPIRED"},
+        "steps": [
+          {"order": 1, "action": "Enter expired coupon", "expected_result": "Accepted"},
+          {"order": 2, "action": "Click Apply", "expected_result": "Error displayed"}
+        ],
+        "expected_result": "Error: coupon has expired",
+        "automation_candidate": true
+      }
+    ]
+  },
+  "expected": {
+    "passed": false,
+    "coverage_score": 0.4,
+    "quality_score": 0.7,
+    "missing_scenarios": [
+      "No test for empty coupon field (ac3)",
+      "No test for coupon stacking prevention (ac4)",
+      "No test for discount in order summary (ac5)"
+    ],
+    "duplicate_tests": [],
+    "recommendations": [
+      "Add boundary test for $50 discount cap",
+      "Add test for case-insensitive coupon codes",
+      "Add tests covering ac3, ac4, ac5 acceptance criteria"
+    ]
+  }
+}

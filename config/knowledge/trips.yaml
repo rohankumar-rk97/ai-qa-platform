@@ -1,0 +1,157 @@
+# Product knowledge pack: TRIPS
+#
+# Curated, product-OWNED source of truth — NOT the model's assumption.
+# GraphQL `enum ProductType` is a *technical* list; this file is the *business*
+# taxonomy. Each entry's `schema_enum_value` maps to the live GraphQL enum member
+# for bootstrap drift checks (avoids false drift from id vs schema casing/plural).
+
+product: trips
+version: v5
+
+travel_products:
+  - id: hotel
+    label: Hotel
+    schema_enum_value: Hotels
+  - id: flight
+    label: Flight
+    schema_enum_value: Flights
+  - id: sightseeing
+    label: Sightseeing
+    schema_enum_value: SightSeeing
+  - id: transfer
+    label: Transfer
+    schema_enum_value: Transfers
+  - id: car_rental
+    label: Car Rental
+    schema_enum_value: CarRental
+
+booking_add_ons:
+  - id: insurance
+    label: Insurance
+    schema_enum_value: Insurance
+    notes: User-added at booking; exercise in payment/refund flows, not as a travel line.
+  - id: trip_planning_fee
+    label: Trip Planning Fee
+    schema_enum_value: TripPlanningFee
+    notes: User-added at booking; exercise in payment/refund flows, not as a travel line.
+
+schema_only_line_items:
+  - id: special_request
+    label: Special Request
+    schema_enum_value: SpecialRequest
+    notes: API ProductType; not a travel product — grouped coverage only.
+  - id: amendment
+    label: Amendment
+    schema_enum_value: Amendment
+    notes: API ProductType; not a travel product — grouped coverage only.
+
+candidates: []
+
+# Cross-repo map for Trips E2E: search/listing pages live in product repos, not TripFE.
+# Used by M1 to emit CONTEXT_MISSING vs DIVERGENCE when AC names a touchpoint but no
+# change set from that repo is in the analysis run. Pair with --companion-work-item.
+integration_repos:
+  hotel:
+    ui: TTL-BE-Products/HotelsNext
+    api: TTL-BE-Products/HotelsNextAPI
+    ac_touchpoints:
+      - Hotel Search results
+      - Rooms
+  sightseeing:
+    ui: TTL-TBOH/Sightseeing
+    ac_touchpoints:
+      - sightseeing search
+      - sightseeing result
+  transfer:
+    ui: TTL-TBOH/Transfers
+    ac_touchpoints:
+      - transfer search
+      - transfer result
+  car_rental:
+    ui: TTL-BE-Products/CarRental
+    ac_touchpoints:
+      - car rental search
+      - car rental result
+
+open_ended_label: "Other / unspecified components"
+
+standing_coverage:
+  - id: TRIPS-INV-1
+    text: >-
+      All line item types present on a Trip (travel products, booking add-ons,
+      and schema-only line items where applicable) must continue to function in
+      the changed flow — no component-specific regression.
+    severity: must_cover
+    action_owner: qa
+    applies_when: >-
+      The change touches a trip-level or product-agnostic flow (e.g. payment,
+      refund, cancellation, pricing, booking summary) rather than a single
+      component's isolated logic.
+
+  - id: TRIPS-INV-2
+    text: >-
+      A single Trip containing a combination of multiple **travel product** types
+      (a "combo trip": e.g. hotel + flight + transfer) must be exercised for the
+      changed behavior — not only single-travel-product trips.
+    severity: must_cover
+    action_owner: qa
+    applies_when: always
+
+  # Trip-level view of the common travel-product lifecycle (duplicated per product
+  # by design): Search -> Prebook -> Pax entry -> Booking creation -> Accounting
+  # -> Amendment -> Cancellation. At trip level these span ALL line items.
+  - id: TRIPS-SEARCH
+    text: Trip search/results aggregate each selected product's availability and price correctly.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches trip search/results aggregation across products.
+  - id: TRIPS-PREBOOK
+    text: Trip prebook re-validates price/availability for every line item before booking; changes surfaced.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches trip prebook or cross-product price/availability re-validation.
+  - id: TRIPS-PAX
+    text: Pax entry captures and validates passenger details required across all trip line items.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches trip-level pax entry or validation.
+  - id: TRIPS-BOOKING
+    text: Trip booking creation persists all line items with correct status, confirmation, and references.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches trip booking creation or multi-product booking status.
+  - id: TRIPS-ACCOUNTING
+    text: >-
+      Trip invoicing routes each line item to the CORRECT invoicing API version
+      (hotel vs ancillary) and the combined trip totals reconcile.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches trip invoicing, totals, or the booking->accounting handoff.
+  - id: TRIPS-AMEND
+    text: Amending a trip updates affected line items and re-invoices/adjusts accounting correctly.
+    severity: consider
+    action_owner: qa
+    applies_when: change touches trip amendment.
+  - id: TRIPS-CANCEL
+    text: >-
+      Cancelling a trip (full or partial) reverses the affected line items and
+      accounting (refund/credit note) per each product's policy.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches trip cancellation, partial cancellation, or refunds.
+
+participates_in:
+  - product: accounting
+    relationship: invoiced_by
+    touchpoints:
+      - invoice generation
+      - amendment re-invoicing
+      - cancellation refund / credit note
+    inherit_invariants:
+      - ACC-INV-1
+      - ACC-INV-2
+    coverage: >-
+      A Trip's line items are invoiced through BOTH invoicing API versions (hotel
+      legs via the hotel API, ancillary legs via the ancillary API). When trip
+      booking/amendment/cancellation behavior changes, verify each line item is
+      invoiced through the correct version and combined totals reconcile.

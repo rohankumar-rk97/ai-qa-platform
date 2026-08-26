@@ -1,0 +1,48 @@
+domain: e2e
+source_repo: voya-playwright-automation
+last_synced: '2026-08-14T09:22:29.366401+00:00'
+sync_commit: local
+test_files:
+- path: tests/voya/e2e/test_login_to_retirement_e2e.py
+  class_name: TestLoginToRetirementE2E
+  page_objects_used:
+  - RetirementPlanPage
+  - DashboardPage
+  - LoginPage
+  cases:
+  - method: test_login_to_retirement_plan
+    title: 'E2E flow:'
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - 'E2E flow:'
+    - Authentication flow verification
+    keywords:
+    - login
+    - retirement
+    - plan
+- path: tests/shared/e2e/test_cross_platform.py
+  class_name: TestCrossPlatform
+  page_objects_used:
+  - LoginPage
+  cases:
+  - method: test_login_page_accessible_all_portals
+    title: Verify each platform's login page is accessible.
+    markers:
+    - mark
+    - mark
+    surface: ui
+    stability: stable
+    covers:
+    - Verify each platform's login page is accessible.
+    - Authentication flow verification
+    keywords:
+    - login
+    - page
+    - accessible
+    - all
+    - portals
+page_objects_available: []

@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "id": "scn-live-001",
+  "description": "Test scenarios for coupon code checkout feature",
+  "tags": ["checkout", "coupon"],
+  "input": {
+    "requirement": {
+      "id": "REQ-001",
+      "ticket_id": "SHOP-1234",
+      "summary": "Apply coupon code at checkout",
+      "description": "Shoppers can apply percentage-based coupon codes at checkout for discounts up to $50.",
+      "acceptance_criteria": [
+        {"id": "ac1", "text": "valid coupon code reduces order total by discount percentage", "source": "ticket"},
+        {"id": "ac2", "text": "expired coupon code displays error message", "source": "ticket"},
+        {"id": "ac3", "text": "empty coupon field disables apply button", "source": "ticket"},
+        {"id": "ac4", "text": "cannot stack a second coupon when one is already applied", "source": "ticket"},
+        {"id": "ac5", "text": "coupon discount reflected in order summary before payment", "source": "ticket"}
+      ],
+      "functional_requirements": [
+        "percentage-based discounts (5%, 10%, 20%)",
+        "maximum discount cap of $50",
+        "case-insensitive coupon codes"
+      ],
+      "business_rules": [
+        {"id": "br1", "text": "maximum discount cap is $50", "source": "ticket"},
+        {"id": "br2", "text": "coupon codes are case-insensitive", "source": "ticket"}
+      ],
+      "dependencies": [],
+      "affected_components": ["checkout-ui", "coupon-service"],
+      "positive_scenarios": ["apply valid 10% coupon", "apply valid 20% coupon"],
+      "negative_scenarios": ["apply expired coupon", "apply invalid code"],
+      "boundary_conditions": ["discount exceeds $50 cap", "order total is $0"],
+      "ambiguities": [],
+      "unknowns": []
+    },
+    "context": []
+  },
+  "expected": {
+    "scenarios": [
+      {
+        "id": "SCN-001",
+        "title": "Apply valid percentage coupon reduces order total",
+        "description": "Verify that applying a valid coupon code reduces the order total by the correct percentage",
+        "requirement_ids": ["ac1", "ac5"],
+        "test_type": "functional",
+        "rationale": "Core happy path for coupon application"
+      },
+      {
+        "id": "SCN-002",
+        "title": "Expired coupon shows error message",
+        "description": "Verify that applying an expired coupon displays appropriate error",
+        "requirement_ids": ["ac2"],
+        "test_type": "negative",
+        "rationale": "Primary sad path for invalid coupon state"
+      },
+      {
+        "id": "SCN-003",
+        "title": "Empty coupon field disables apply button",
+        "description": "Verify UI prevents submission when coupon field is empty",
+        "requirement_ids": ["ac3"],
+        "test_type": "boundary",
+        "rationale": "Input validation boundary condition"
+      },
+      {
+        "id": "SCN-004",
+        "title": "Prevent stacking multiple coupons",
+        "description": "Verify that only one coupon can be active at a time",
+        "requirement_ids": ["ac4"],
+        "test_type": "negative",
+        "rationale": "Business rule enforcement for single-coupon policy"
+      },
+      {
+        "id": "SCN-005",
+        "title": "Discount cap enforced at $50 maximum",
+        "description": "Verify that discount never exceeds $50 regardless of percentage",
+        "requirement_ids": ["ac1"],
+        "test_type": "boundary",
+        "rationale": "Business rule boundary for maximum discount"
+      }
+    ]
+  }
+}

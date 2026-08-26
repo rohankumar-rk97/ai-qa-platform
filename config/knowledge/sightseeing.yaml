@@ -1,0 +1,83 @@
+# Product knowledge pack: SIGHTSEEING
+#
+# Curated, product-OWNED truth for the Sightseeing product (TTL-TBOH/Sightseeing).
+# Loaded when a sightseeing-native work item is the primary story.
+#
+# Sightseeing lifecycle (no amendment stage — amendment is flight/hotel only):
+# Search -> Prebook -> Pax entry -> Booking creation -> Accounting -> Cancellation.
+#
+# Cross-product links (depth-1, scoped):
+#   - participates_in trips      : sightseeing is a line item inside a Trip.
+#   - participates_in accounting : sightseeing is invoiced via the ANCILLARY API.
+
+product: sightseeing
+version: v1
+
+travel_products: []
+booking_add_ons: []
+schema_only_line_items: []
+candidates: []
+
+open_ended_label: "Other / unspecified sightseeing components"
+
+standing_coverage:
+  - id: SIGHTSEEING-SEARCH
+    text: Sightseeing search/results return correct availability, slots/timeslots, and pricing.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches sightseeing search, results, availability, or pricing.
+  - id: SIGHTSEEING-PREBOOK
+    text: Prebook re-validates slot availability and price before booking; changes surfaced to the user.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches sightseeing prebook or price/availability re-validation.
+  - id: SIGHTSEEING-PAX
+    text: Pax/traveller details (and pax mix) are captured and validated for the sightseeing booking.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches sightseeing pax entry or validation.
+  - id: SIGHTSEEING-BOOKING
+    text: Booking creation persists the sightseeing booking with correct status, confirmation, and references.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches sightseeing booking creation, status, or confirmation.
+  - id: SIGHTSEEING-ACCOUNTING
+    text: Invoice is generated via the ANCILLARY invoicing API; totals match the booking.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches sightseeing invoicing, totals, or the booking->accounting handoff.
+  # NOTE: Amendment is NOT supported for sightseeing (only flight + hotel).
+  - id: SIGHTSEEING-CANCEL
+    text: Cancelling a sightseeing booking reverses booking and accounting (refund/credit note) per policy.
+    severity: must_cover
+    action_owner: qa
+    applies_when: change touches sightseeing cancellation or refundability.
+
+participates_in:
+  - product: trips
+    relationship: line_item
+    touchpoints:
+      - trip cart
+      - passenger / pax page
+      - trip price breakdown
+      - trip payment
+      - trip confirmation
+    inherit_invariants:
+      - TRIPS-INV-1
+    coverage: >-
+      Sightseeing is sold as a line item within a multi-product Trip. When
+      sightseeing pricing / availability / slots change, verify the sightseeing
+      leg still renders, prices, and settles correctly within the Trip booking
+      journey (cart -> pax -> payment -> confirmation), alongside other line items.
+  - product: accounting
+    relationship: invoiced_by
+    touchpoints:
+      - invoice generation
+      - cancellation refund / credit note
+    inherit_invariants:
+      - ACC-INV-1
+      - ACC-INV-2
+    coverage: >-
+      Sightseeing bookings are invoiced through the ANCILLARY invoicing API. When
+      booking/amendment/cancellation behavior changes, verify the correct
+      invoicing API version is used and accounting reconciles with the booking.

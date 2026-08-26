@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "id": "req-live-001",
+  "description": "Coupon code application at checkout — basic happy/sad paths",
+  "tags": ["checkout", "coupon", "e-commerce"],
+  "input": {
+    "ticket_id": "SHOP-1234",
+    "ticket": "As a shopper, I want to apply a coupon code at checkout so that I receive a discount on my order.\n\nAcceptance Criteria:\n- Given a valid coupon code, the order total is reduced by the coupon's discount percentage\n- Given an expired coupon code, an error message is displayed: \"This coupon has expired\"\n- Given an empty coupon field, the apply button is disabled\n- Given a coupon already applied, the user cannot stack a second coupon\n- The coupon discount is reflected in the order summary before payment\n\nNotes:\n- Coupons are percentage-based (5%, 10%, 20%)\n- Maximum discount cap is $50\n- Coupon codes are case-insensitive",
+    "context": [
+      {
+        "id": "kb-001",
+        "source_type": "confluence",
+        "source_uri": "https://wiki.internal/checkout/coupons",
+        "content": "Coupon service validates codes via POST /api/coupons/validate. Returns {valid, discount_pct, expires_at}. Rate limited to 5 attempts per session.",
+        "score": 0.92,
+        "metadata": {}
+      }
+    ]
+  },
+  "expected": {
+    "acceptance_criteria": [
+      {"id": "ac1", "text": "valid coupon code reduces order total by discount percentage"},
+      {"id": "ac2", "text": "expired coupon code displays error message"},
+      {"id": "ac3", "text": "empty coupon field disables apply button"},
+      {"id": "ac4", "text": "cannot stack a second coupon when one is already applied"},
+      {"id": "ac5", "text": "coupon discount reflected in order summary before payment"}
+    ],
+    "functional_requirements": [
+      "percentage-based discounts (5%, 10%, 20%)",
+      "maximum discount cap of $50",
+      "case-insensitive coupon codes"
+    ],
+    "business_rules": [
+      {"id": "br1", "text": "maximum discount cap is $50", "source": "ticket"},
+      {"id": "br2", "text": "coupon codes are case-insensitive", "source": "ticket"},
+      {"id": "br3", "text": "rate limited to 5 attempts per session", "source": "confluence"}
+    ],
+    "ambiguities": [
+      "What happens if the discount exceeds the order total?",
+      "Can coupons be applied to already-discounted items?"
+    ],
+    "unknowns": []
+  }
+}

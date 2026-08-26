@@ -1,0 +1,53 @@
+# DRAFT knowledge pack for 'trips' — bootstrapped from live schemas.
+#
+# Review and PROMOTE entries from `candidates:` into `components:` (with a
+# product/QA owner's confirmation) to make them first-class. M1 will NOT
+# expand against `candidates:`. Do not commit this file as-is over a curated
+# pack — diff it against the live <product>.yaml and merge intentionally.
+#
+# Scanned dev repos: TTL-BE-Products/TripFE, TTL-BE-Products/TripAPI
+# Schema files: TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls
+# Product universe taken from GraphQL `enum ProductType` (in TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls).
+
+product: trips
+version: bootstrap-draft
+
+# Confirmed universe — intentionally EMPTY in a draft. Promote from candidates.
+components: []
+
+candidates:
+  - id: hotels
+    label: Hotels
+  - id: flights
+    label: Flights
+  - id: sight_seeing
+    label: Sight Seeing
+  - id: transfers
+    label: Transfers
+  - id: insurance
+    label: Insurance
+  - id: car_rental
+    label: Car Rental
+  - id: trip_planning_fee
+    label: Trip Planning Fee
+  - id: special_request
+    label: Special Request
+  - id: amendment
+    label: Amendment
+
+open_ended_label: "Other / unspecified components"
+
+# Standing invariants need human judgement — they are NOT auto-derivable.
+# Seed from existing QA suites (e.g. combo-trip fixtures) + SME workshop.
+standing_coverage: []
+
+# ---------------------------------------------------------------------
+# Observed enums (reference only — NOT consumed by M1). Use these to
+# define enumerated coverage dimensions or standing invariants by hand.
+# ---------------------------------------------------------------------
+#   PaymentOperationType (TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls): Book, BookUsingAutoCapture
+#   PreferenceLevel (TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls): MEMBER, AGENCY
+#   TripInternalCommentAuditAction (TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls): CREATED, EDITED, DELETED
+#   TripPaymentPlanInvoiceStatus (TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls): INVOICE_SUCCESS, INVOICE_FAILED
+#   TripPaymentReferenceStatus (TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls): INITIATED, PROCESSING, COMPLETED, FAILED
+#   TripStatus (TTL-BE-Products/TripAPI:internal/adapters/primary/graph/schema.graphqls): draft, partiallyBooked, fullyBooked, vouchered, travelled
